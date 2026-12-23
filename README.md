@@ -40,15 +40,30 @@ sh mvnw spring-boot:run
 
 La aplicación arranca en http://localhost:8080.
 
-## Endpoints
+## Arquitectura
 
-| Método | Ruta | Descripción |
+La aplicación sigue una arquitectura por capas. Cada petición entra por un controlador y, a medida que el proyecto crezca, pasará por las demás capas:
+
+```text
+Cliente HTTP → controllers → services → repositories → base de datos
+```
+
+Hoy solo existe la capa `controllers`: `HelloController` responde directamente y todavía no hay base de datos.
+
+### Rutas URL
+
+La aplicación se ejecuta en `localhost`, en el puerto `8080` (propiedad `server.port`). Todas las rutas son `GET`:
+
+| Componente | URL | Descripción |
 |---|---|---|
-| GET | `/api/hello` | Devuelve un saludo y la fecha actual en JSON |
-| GET | `/swagger-ui.html` | Swagger UI, para ver y probar la API |
-| GET | `/v3/api-docs` | Especificación OpenAPI en JSON |
-| GET | `/actuator/health` | Estado de la aplicación |
-| GET | `/actuator/info` | Información de la aplicación |
+| API | http://localhost:8080/api/hello | Saludo y fecha actual en JSON |
+| Swagger UI | http://localhost:8080/swagger-ui.html | Página para ver y probar la API |
+| OpenAPI | http://localhost:8080/v3/api-docs | Especificación de la API en JSON |
+| Actuator | http://localhost:8080/actuator | Lista de los endpoints de Actuator disponibles |
+| Actuator | http://localhost:8080/actuator/health | Estado de la aplicación (`UP` si funciona) |
+| Actuator | http://localhost:8080/actuator/info | Información de la aplicación (vacía, `{}`, hasta que se configure) |
+
+Actuator solo expone `health` e `info`. Se pueden habilitar más en `management.endpoints.web.exposure.include`.
 
 Ejemplo de respuesta de `GET /api/hello`:
 
@@ -59,7 +74,7 @@ Ejemplo de respuesta de `GET /api/hello`:
 }
 ```
 
-## Estructura del proyecto
+### Estructura del proyecto
 
 ```text
 src/main/java/com/karen/course/cloud/springboot
